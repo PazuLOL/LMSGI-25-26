@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="author" content="José López Palenzuela">
+    <meta name="description" content="Pagina de Jose Lopez Palenzuela">
+    <title>Lopez Palenzuela Jose</title>
+    <style>
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body:has(#img1:target) { background-color: #c8e6c9; }
+        body:has(#img2:target) { background-color: #bbdefb; }
+        body:has(#img3:target) { background-color: #ffe0b2; }
+        body:has(#img4:target) { background-color: #f8bbd0; }
+        body:has(#img5:target) { background-color: #e1bee7; }
+        body:has(#img6:target) { background-color: #b2ebf2; }
+        body:has(#img7:target) { background-color: #fff9c4; }
+        body:has(#img8:target) { background-color: #dcedc8; }
+        body:has(#img9:target) { background-color: #fce4ec; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #c8e6c9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.4s;
+        }
+
+        nav { background-color: #333; padding: 12px; text-align: center; }
+        nav a { color: white; text-decoration: none; margin: 0 15px; font-size: 15px; }
+        nav a:hover { text-decoration: underline; }
+
+        .contenedor {
+            max-width: 850px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+            width: 100%;
+        }
+
+        h1 { text-align: center; margin-bottom: 20px; color: #333; font-size: 22px; }
+
+        .carrousel {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            display: flex;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+        }
+        .carrousel::-webkit-scrollbar { display: none; }
+
+        .diapositiva { min-width: 100%; scroll-snap-align: start; }
+        .diapositiva img { width: 100%; height: 380px; object-fit: cover; display: block; }
+
+        .grupo { display: none; justify-content: center; gap: 10px; margin-top: 12px; }
+
+        body:has(#img1:target) .g1, body:has(#img2:target) .g2,
+        body:has(#img3:target) .g3, body:has(#img4:target) .g4,
+        body:has(#img5:target) .g5, body:has(#img6:target) .g6,
+        body:has(#img7:target) .g7, body:has(#img8:target) .g8,
+        body:has(#img9:target) .g9 { display: flex; }
+
+        body:not(:has(:target)) .g1 { display: flex; }
+
+        .grupo a {
+            background-color: #333;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .grupo a:hover { background-color: #555; }
+
+        footer {
+            margin-top: auto;
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="insertar.html">Insertar</a>
+        <a href="Consulta.html">Consulta</a>
+        <a href="Borra.html">Borrar</a>
+        <a href="Actualiza.html">Actualizar</a>
+    </nav>
+
+    <div class="contenedor">
+        <h1>Galería de imágenes</h1>
+
+        <div class="carrousel">
+            <div class="diapositiva" id="img1"><img src="https://picsum.photos/800/380?random=1" alt="Imagen uno"></div>
+            <div class="diapositiva" id="img2"><img src="https://picsum.photos/800/380?random=2" alt="Imagen dos"></div>
+            <div class="diapositiva" id="img3"><img src="https://picsum.photos/800/380?random=3" alt="Imagen tres"></div>
+            <div class="diapositiva" id="img4"><img src="https://picsum.photos/800/380?random=4" alt="Imagen cuatro"></div>
+            <div class="diapositiva" id="img5"><img src="https://picsum.photos/800/380?random=5" alt="Imagen cinco"></div>
+            <div class="diapositiva" id="img6"><img src="https://picsum.photos/800/380?random=6" alt="Imagen seis"></div>
+            <div class="diapositiva" id="img7"><img src="https://picsum.photos/800/380?random=7" alt="Imagen siete"></div>
+            <div class="diapositiva" id="img8"><img src="https://picsum.photos/800/380?random=8" alt="Imagen ocho"></div>
+            <div class="diapositiva" id="img9"><img src="https://picsum.photos/800/380?random=9" alt="Imagen nueve"></div>
+        </div>
+
+        <div class="grupo g1">
+            <a href="#img1">« Inicio</a>
+            <a href="#img9">← Anterior</a>
+            <a href="#img2">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g2">
+            <a href="#img1">« Inicio</a>
+            <a href="#img1">← Anterior</a>
+            <a href="#img3">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g3">
+            <a href="#img1">« Inicio</a>
+            <a href="#img2">← Anterior</a>
+            <a href="#img4">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g4">
+            <a href="#img1">« Inicio</a>
+            <a href="#img3">← Anterior</a>
+            <a href="#img5">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g5">
+            <a href="#img1">« Inicio</a>
+            <a href="#img4">← Anterior</a>
+            <a href="#img6">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g6">
+            <a href="#img1">« Inicio</a>
+            <a href="#img5">← Anterior</a>
+            <a href="#img7">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g7">
+            <a href="#img1">« Inicio</a>
+            <a href="#img6">← Anterior</a>
+            <a href="#img8">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g8">
+            <a href="#img1">« Inicio</a>
+            <a href="#img7">← Anterior</a>
+            <a href="#img9">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+        <div class="grupo g9">
+            <a href="#img1">« Inicio</a>
+            <a href="#img8">← Anterior</a>
+            <a href="#img1">Siguiente →</a>
+            <a href="#img9">Final »</a>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Lopez Palenzuela Jose</p>
+    </footer>
+
+</body>
+</html>
