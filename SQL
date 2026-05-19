@@ -1,0 +1,499 @@
+-- =====================================================
+-- CREACIÓN Y DEFINICIONES
+-- =====================================================
+
+DROP DATABASE IF EXISTS biblioteca_bd;
+CREATE DATABASE biblioteca_bd;
+USE biblioteca_bd;
+
+-- ---------- TABLAS ----------
+CREATE TABLE Autor (
+    id_autor INT AUTO_INCREMENT,
+    nombre_autor VARCHAR(100) NOT NULL,
+    pais_autor VARCHAR(50),
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_autor)
+);
+
+CREATE TABLE Editorial (
+    id_editorial INT AUTO_INCREMENT,
+    nombre_editorial VARCHAR(100) NOT NULL UNIQUE,
+    PRIMARY KEY (id_editorial)
+);
+
+CREATE TABLE Categoria (
+    id_categoria INT AUTO_INCREMENT,
+    nombre VARCHAR(50) NOT NULL UNIQUE,
+    descripcion TEXT,
+    PRIMARY KEY (id_categoria)
+);
+
+CREATE TABLE Libros (
+    isbn VARCHAR(20),
+    titulo VARCHAR(200) NOT NULL,
+    fecha_publicacion DATE,
+    PRIMARY KEY (isbn)
+);
+
+CREATE TABLE Ejemplares (
+    id_ejemplar INT AUTO_INCREMENT,
+    isbn VARCHAR(20) NOT NULL,
+    copia_ejemplar VARCHAR(50) NOT NULL,
+    estado_ejemplar VARCHAR(20) DEFAULT 'disponible',
+    PRIMARY KEY (id_ejemplar)
+);
+
+CREATE TABLE Usuarios (
+    id_usuario INT AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_usuario)
+);
+
+CREATE TABLE Prestamo (
+    id_usuario       INT  NOT NULL,
+    id_ejemplar      INT  NOT NULL,
+    fecha_prestamo   DATE NOT NULL,
+    fecha_devolucion DATE,
+    Num_Renovaciones INT DEFAULT 0,
+    PRIMARY KEY (id_usuario, id_ejemplar, fecha_prestamo),
+    FOREIGN KEY (id_usuario)  REFERENCES Usuarios(id_usuario)   ON DELETE CASCADE ON UPDATE CASCADE,
+    FOREIGN KEY (id_ejemplar) REFERENCES Ejemplares(id_ejemplar) ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+CREATE TABLE es_escrito (
+    id_autor INT,
+    isbn VARCHAR(20),
+    PRIMARY KEY (id_autor, isbn)
+);
+
+CREATE TABLE es_editado_por (
+    id_editorial INT,
+    isbn VARCHAR(20),
+    PRIMARY KEY (id_editorial, isbn)
+);
+
+CREATE TABLE pertenece (
+    isbn VARCHAR(20),
+    id_categoria INT,
+    PRIMARY KEY (isbn, id_categoria)
+);
+
+CREATE TABLE amigos (
+    id_usuario1 INT,
+    id_usuario2 INT,
+    PRIMARY KEY (id_usuario1, id_usuario2)
+);
+
+-- ---------- CLAVES FORÁNEAS ADICIONALES ----------
+ALTER TABLE es_escrito ADD FOREIGN KEY (id_autor) REFERENCES Autor(id_autor) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE es_escrito ADD FOREIGN KEY (isbn) REFERENCES Libros(isbn) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE es_editado_por ADD FOREIGN KEY (id_editorial) REFERENCES Editorial(id_editorial) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE es_editado_por ADD FOREIGN KEY (isbn) REFERENCES Libros(isbn) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE pertenece ADD FOREIGN KEY (isbn) REFERENCES Libros(isbn) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE pertenece ADD FOREIGN KEY (id_categoria) REFERENCES Categoria(id_categoria) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE Ejemplares ADD FOREIGN KEY (isbn) REFERENCES Libros(isbn) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE amigos ADD FOREIGN KEY (id_usuario1) REFERENCES Usuarios(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE amigos ADD FOREIGN KEY (id_usuario2) REFERENCES Usuarios(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- ---------- DATOS INICIALES ----------
+INSERT INTO Autor (nombre_autor, pais_autor) VALUES
+('Gabriel García Márquez', 'Colombia'),
+('Isabel Allende', 'Chile'),
+('Jorge Luis Borges', 'Argentina'),
+('Julio Cortázar', 'Argentina'),
+('Mario Vargas Llosa', 'Perú');
+
+INSERT INTO Editorial (nombre_editorial) VALUES
+('Editorial Planeta'), ('Random House'), ('Alfaguara'), ('Anagrama');
+
+INSERT INTO Categoria (nombre, descripcion) VALUES
+('Ficción', 'Obras literarias de ficción'),
+('No Ficción', 'Obras basadas en hechos reales'),
+('Ciencia Ficción', 'Literatura de ciencia ficción'),
+('Poesía', 'Obras poéticas'),
+('Ensayo', 'Obras de ensayo');
+
+INSERT INTO Libros (isbn, titulo, fecha_publicacion) VALUES
+('978-0307474728', 'Cien años de soledad', '1967-05-30'),
+('978-0525433446', 'La casa de los espíritus', '1982-01-01'),
+('978-0142437223', 'Ficciones', '1944-01-01'),
+('978-0307475473', 'Rayuela', '1963-06-28'),
+('978-8420471839', 'La ciudad y los perros', '1963-01-01');
+
+INSERT INTO Ejemplares (isbn, copia_ejemplar, estado_ejemplar) VALUES
+('978-0307474728', 'EJ001', 'disponible'),
+('978-0307474728', 'EJ002', 'disponible'),
+('978-0307474728', 'EJ003', 'prestado'),
+('978-0525433446', 'EJ004', 'disponible'),
+('978-0142437223', 'EJ005', 'disponible'),
+('978-0307475473', 'EJ006', 'disponible'),
+('978-8420471839', 'EJ007', 'mantenimiento');
+
+INSERT INTO Usuarios (nombre, email) VALUES
+('Juan Pérez', 'juan.perez@email.com'),
+('María González', 'maria.gonzalez@email.com'),
+('Carlos Rodríguez', 'carlos.rodriguez@email.com'),
+('Ana Martínez', 'ana.martinez@email.com'),
+('Luis Fernández', 'luis.fernandez@email.com');
+
+INSERT INTO es_escrito (id_autor, isbn) VALUES
+(1, '978-0307474728'), (2, '978-0525433446'), (3, '978-0142437223'),
+(4, '978-0307475473'), (5, '978-8420471839');
+
+INSERT INTO es_editado_por (id_editorial, isbn) VALUES
+(1, '978-0307474728'), (2, '978-0525433446'), (3, '978-0142437223'),
+(1, '978-0307475473'), (3, '978-8420471839');
+
+INSERT INTO pertenece (isbn, id_categoria) VALUES
+('978-0307474728', 1), ('978-0525433446', 1), ('978-0142437223', 1),
+('978-0307475473', 1), ('978-8420471839', 1);
+
+INSERT INTO Prestamo (id_usuario, id_ejemplar, fecha_prestamo, fecha_devolucion, Num_Renovaciones) VALUES
+(1, 3, '2024-12-01', '2024-12-10', 0),
+(2, 4, '2024-11-20', '2024-12-05', 1),
+(3, 5, '2024-12-05', NULL, 0);
+
+INSERT INTO amigos (id_usuario1, id_usuario2) VALUES (1,2), (1,3), (2,4);
+
+-- DATOS ADICIONALES PARA PRUEBAS DE TRIGGERS, PROCEDIMIENTOS Y FUNCIONES
+INSERT INTO Autor (nombre_autor, pais_autor)
+SELECT 'Laura Esquivel', 'México'
+WHERE NOT EXISTS (SELECT 1 FROM Autor WHERE nombre_autor = 'Laura Esquivel');
+
+INSERT INTO Autor (nombre_autor, pais_autor)
+SELECT 'Juan Rulfo', 'México'
+WHERE NOT EXISTS (SELECT 1 FROM Autor WHERE nombre_autor = 'Juan Rulfo');
+
+INSERT INTO Autor (nombre_autor, pais_autor)
+SELECT 'César Vallejo', 'Perú'
+WHERE NOT EXISTS (SELECT 1 FROM Autor WHERE nombre_autor = 'César Vallejo');
+
+INSERT INTO Libros (isbn, titulo, fecha_publicacion)
+SELECT '978-6071100001', 'Como agua para chocolate', '1989-01-01'
+WHERE NOT EXISTS (SELECT 1 FROM Libros WHERE isbn = '978-6071100001');
+
+INSERT INTO Libros (isbn, titulo, fecha_publicacion)
+SELECT '978-9707100002', 'Pedro Páramo', '1955-01-01'
+WHERE NOT EXISTS (SELECT 1 FROM Libros WHERE isbn = '978-9707100002');
+
+INSERT INTO Libros (isbn, titulo, fecha_publicacion)
+SELECT '978-6120000003', 'Los heraldos negros', '1919-01-01'
+WHERE NOT EXISTS (SELECT 1 FROM Libros WHERE isbn = '978-6120000003');
+
+INSERT INTO es_escrito (id_autor, isbn)
+SELECT a.id_autor, '978-6071100001'
+FROM Autor a
+WHERE a.nombre_autor = 'Laura Esquivel'
+  AND NOT EXISTS (SELECT 1 FROM es_escrito e WHERE e.id_autor = a.id_autor AND e.isbn = '978-6071100001');
+
+INSERT INTO es_escrito (id_autor, isbn)
+SELECT a.id_autor, '978-9707100002'
+FROM Autor a
+WHERE a.nombre_autor = 'Juan Rulfo'
+  AND NOT EXISTS (SELECT 1 FROM es_escrito e WHERE e.id_autor = a.id_autor AND e.isbn = '978-9707100002');
+
+INSERT INTO es_escrito (id_autor, isbn)
+SELECT a.id_autor, '978-6120000003'
+FROM Autor a
+WHERE a.nombre_autor = 'César Vallejo'
+  AND NOT EXISTS (SELECT 1 FROM es_escrito e WHERE e.id_autor = a.id_autor AND e.isbn = '978-6120000003');
+
+INSERT INTO Editorial (nombre_editorial)
+SELECT 'Fondo de Cultura Económica'
+WHERE NOT EXISTS (SELECT 1 FROM Editorial WHERE nombre_editorial = 'Fondo de Cultura Económica');
+
+INSERT INTO es_editado_por (id_editorial, isbn)
+SELECT ed.id_editorial, '978-6071100001'
+FROM Editorial ed
+WHERE ed.nombre_editorial = 'Fondo de Cultura Económica'
+  AND NOT EXISTS (SELECT 1 FROM es_editado_por ep WHERE ep.id_editorial = ed.id_editorial AND ep.isbn = '978-6071100001');
+
+INSERT INTO es_editado_por (id_editorial, isbn)
+SELECT ed.id_editorial, '978-9707100002'
+FROM Editorial ed
+WHERE ed.nombre_editorial = 'Alfaguara'
+  AND NOT EXISTS (SELECT 1 FROM es_editado_por ep WHERE ep.id_editorial = ed.id_editorial AND ep.isbn = '978-9707100002');
+
+INSERT INTO es_editado_por (id_editorial, isbn)
+SELECT ed.id_editorial, '978-6120000003'
+FROM Editorial ed
+WHERE ed.nombre_editorial = 'Anagrama'
+  AND NOT EXISTS (SELECT 1 FROM es_editado_por ep WHERE ep.id_editorial = ed.id_editorial AND ep.isbn = '978-6120000003');
+
+INSERT INTO Categoria (nombre, descripcion)
+SELECT 'Realismo mágico', 'Narrativa con elementos mágicos'
+WHERE NOT EXISTS (SELECT 1 FROM Categoria WHERE nombre = 'Realismo mágico');
+
+INSERT INTO Categoria (nombre, descripcion)
+SELECT 'Literatura mexicana', 'Autores de México'
+WHERE NOT EXISTS (SELECT 1 FROM Categoria WHERE nombre = 'Literatura mexicana');
+
+INSERT INTO pertenece (isbn, id_categoria)
+SELECT '978-6071100001', c.id_categoria
+FROM Categoria c
+WHERE c.nombre = 'Realismo mágico'
+  AND NOT EXISTS (SELECT 1 FROM pertenece p WHERE p.isbn = '978-6071100001' AND p.id_categoria = c.id_categoria);
+
+INSERT INTO pertenece (isbn, id_categoria)
+SELECT '978-9707100002', c.id_categoria
+FROM Categoria c
+WHERE c.nombre = 'Literatura mexicana'
+  AND NOT EXISTS (SELECT 1 FROM pertenece p WHERE p.isbn = '978-9707100002' AND p.id_categoria = c.id_categoria);
+
+INSERT INTO pertenece (isbn, id_categoria)
+SELECT '978-6120000003', c.id_categoria
+FROM Categoria c
+WHERE c.nombre = 'Poesía'
+  AND NOT EXISTS (SELECT 1 FROM pertenece p WHERE p.isbn = '978-6120000003' AND p.id_categoria = c.id_categoria);
+
+INSERT INTO Ejemplares (isbn, copia_ejemplar, estado_ejemplar)
+SELECT '978-6071100001', 'EJ008', 'disponible'
+WHERE NOT EXISTS (SELECT 1 FROM Ejemplares WHERE isbn = '978-6071100001' AND copia_ejemplar = 'EJ008');
+
+INSERT INTO Ejemplares (isbn, copia_ejemplar, estado_ejemplar)
+SELECT '978-6071100001', 'EJ009', 'prestado'
+WHERE NOT EXISTS (SELECT 1 FROM Ejemplares WHERE isbn = '978-6071100001' AND copia_ejemplar = 'EJ009');
+
+INSERT INTO Ejemplares (isbn, copia_ejemplar, estado_ejemplar)
+SELECT '978-9707100002', 'EJ010', 'disponible'
+WHERE NOT EXISTS (SELECT 1 FROM Ejemplares WHERE isbn = '978-9707100002' AND copia_ejemplar = 'EJ010');
+
+INSERT INTO Ejemplares (isbn, copia_ejemplar, estado_ejemplar)
+SELECT '978-6120000003', 'EJ011', 'disponible'
+WHERE NOT EXISTS (SELECT 1 FROM Ejemplares WHERE isbn = '978-6120000003' AND copia_ejemplar = 'EJ011');
+
+INSERT INTO Usuarios (nombre, email)
+SELECT 'Sofía Ramírez', 'sofia@email.com'
+WHERE NOT EXISTS (SELECT 1 FROM Usuarios WHERE email = 'sofia@email.com');
+
+INSERT INTO Usuarios (nombre, email)
+SELECT 'Diego Torres', 'diego@email.com'
+WHERE NOT EXISTS (SELECT 1 FROM Usuarios WHERE email = 'diego@email.com');
+
+INSERT INTO Prestamo (id_usuario, id_ejemplar, fecha_prestamo, fecha_devolucion, Num_Renovaciones)
+SELECT 1, 2, '2025-01-10', '2025-01-20', 1
+WHERE NOT EXISTS (SELECT 1 FROM Prestamo WHERE id_usuario = 1 AND id_ejemplar = 2 AND fecha_prestamo = '2025-01-10');
+
+INSERT INTO Prestamo (id_usuario, id_ejemplar, fecha_prestamo, fecha_devolucion, Num_Renovaciones)
+SELECT 4, 9, '2025-02-01', NULL, 0
+WHERE NOT EXISTS (SELECT 1 FROM Prestamo WHERE id_usuario = 4 AND id_ejemplar = 9 AND fecha_prestamo = '2025-02-01');
+
+INSERT INTO Prestamo (id_usuario, id_ejemplar, fecha_prestamo, fecha_devolucion, Num_Renovaciones)
+SELECT 5, 11, '2025-02-05', NULL, 2
+WHERE NOT EXISTS (SELECT 1 FROM Prestamo WHERE id_usuario = 5 AND id_ejemplar = 11 AND fecha_prestamo = '2025-02-05');
+
+DELETE FROM amigos;
+INSERT INTO amigos (id_usuario1, id_usuario2) VALUES (1,2), (1,3), (2,4), (4,5), (3,5);
+
+-- TRIGGERS 
+DROP TRIGGER IF EXISTS trg_evitar_doble_prestamo;
+DELIMITER //
+CREATE TRIGGER trg_evitar_doble_prestamo
+BEFORE UPDATE ON Ejemplares
+FOR EACH ROW
+BEGIN
+    IF NEW.estado_ejemplar = 'prestado' AND OLD.estado_ejemplar = 'prestado' THEN
+        -- Forzamos error con función inexistente para que XAMPP detenga el proceso
+        SET NEW.estado_ejemplar = ERROR_LIBRO_YA_PRESTADO();
+    END IF;
+END//
+DELIMITER ;
+
+DROP TRIGGER IF EXISTS trg_actualizar_estado_prestamo;
+DELIMITER //
+CREATE TRIGGER trg_actualizar_estado_prestamo
+AFTER INSERT ON Prestamo
+FOR EACH ROW
+BEGIN
+    UPDATE Ejemplares SET estado_ejemplar = 'prestado' WHERE id_ejemplar = NEW.id_ejemplar;
+END//
+DELIMITER ;
+
+-- PROCEDIMIENTOS TRANSACCIONALES 
+DROP PROCEDURE IF EXISTS sp_registrar_prestamo;
+DELIMITER //
+CREATE PROCEDURE sp_registrar_prestamo(IN p_usuario INT, IN p_ejemplar INT, IN p_fecha DATE)
+BEGIN
+    DECLARE estado_actual VARCHAR(20);
+    START TRANSACTION;
+    SELECT estado_ejemplar INTO estado_actual FROM Ejemplares WHERE id_ejemplar = p_ejemplar;
+    IF estado_actual = 'disponible' THEN
+        INSERT INTO Prestamo (id_usuario, id_ejemplar, fecha_prestamo, fecha_devolucion, Num_Renovaciones)
+        VALUES (p_usuario, p_ejemplar, IFNULL(p_fecha, CURDATE()), NULL, 0);
+        COMMIT;
+        SELECT 'Préstamo registrado correctamente.' AS mensaje;
+    ELSE
+        ROLLBACK;
+        SELECT 'Error: El ejemplar no está disponible.' AS mensaje;
+    END IF;
+END//
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_devolver_ejemplar;
+DELIMITER //
+CREATE PROCEDURE sp_devolver_ejemplar(IN p_usuario INT, IN p_ejemplar INT, IN p_fecha DATE)
+BEGIN
+    DECLARE filas_afectadas INT;
+    START TRANSACTION;
+    UPDATE Prestamo 
+    SET fecha_devolucion = IFNULL(p_fecha, CURDATE())
+    WHERE id_usuario = p_usuario AND id_ejemplar = p_ejemplar AND fecha_devolucion IS NULL;
+    SET filas_afectadas = ROW_COUNT();
+    IF filas_afectadas > 0 THEN
+        UPDATE Ejemplares SET estado_ejemplar = 'disponible' WHERE id_ejemplar = p_ejemplar;
+        COMMIT;
+        SELECT 'Devolución registrada correctamente.' AS mensaje;
+    ELSE
+        ROLLBACK;
+        SELECT 'Error: No se encontró un préstamo activo para ese usuario y ejemplar.' AS mensaje;
+    END IF;
+END//
+DELIMITER ;
+
+-- PROCEDIMIENTOS CON CURSORES 
+DROP PROCEDURE IF EXISTS sp_renovar_vencidos;
+DELIMITER //
+CREATE PROCEDURE sp_renovar_vencidos()
+BEGIN
+    DECLARE v_usuario INT;
+    DECLARE v_ejemplar INT;
+    DECLARE v_fecha DATE;
+    DECLARE v_cont INT DEFAULT 0;
+    DECLARE fin INT DEFAULT 0;
+    DECLARE cur CURSOR FOR 
+        SELECT id_usuario, id_ejemplar, fecha_prestamo 
+        FROM Prestamo WHERE fecha_devolucion IS NULL;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET fin = 1;
+    
+    OPEN cur;
+    bucle: LOOP
+        FETCH cur INTO v_usuario, v_ejemplar, v_fecha;
+        IF fin THEN LEAVE bucle; END IF;
+        IF DATEDIFF(CURDATE(), v_fecha) > 30 THEN
+            UPDATE Prestamo 
+            SET Num_Renovaciones = Num_Renovaciones + 1
+            WHERE id_usuario = v_usuario AND id_ejemplar = v_ejemplar AND fecha_prestamo = v_fecha;
+            SET v_cont = v_cont + 1;
+        END IF;
+    END LOOP;
+    CLOSE cur;
+    SELECT CONCAT('Proceso finalizado. Se han renovado ', v_cont, ' préstamos.') AS resultado;
+END//
+DELIMITER ;
+
+DROP PROCEDURE IF EXISTS sp_limpiar_mantenimiento;
+DELIMITER //
+CREATE PROCEDURE sp_limpiar_mantenimiento()
+BEGIN
+    DECLARE v_id INT;
+    DECLARE v_copia VARCHAR(50);
+    DECLARE v_del INT DEFAULT 0;
+    DECLARE fin INT DEFAULT 0;
+    DECLARE cur CURSOR FOR 
+        SELECT id_ejemplar, copia_ejemplar FROM Ejemplares WHERE estado_ejemplar = 'mantenimiento';
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET fin = 1;
+    
+    OPEN cur;
+    loop_mant: LOOP
+        FETCH cur INTO v_id, v_copia;
+        IF fin THEN LEAVE loop_mant; END IF;
+        IF NOT EXISTS (SELECT 1 FROM Prestamo WHERE id_ejemplar = v_id) THEN
+            DELETE FROM Ejemplares WHERE id_ejemplar = v_id;
+            SET v_del = v_del + 1;
+        END IF;
+    END LOOP;
+    CLOSE cur;
+    SELECT CONCAT('Limpieza completada. Se eliminaron ', v_del, ' ejemplares sin uso.') AS resultado;
+END//
+DELIMITER ;
+
+-- FUNCIONES 
+DROP FUNCTION IF EXISTS fn_prestamos_activos;
+DELIMITER //
+CREATE FUNCTION fn_prestamos_activos(p_usuario INT) RETURNS INT
+BEGIN
+    DECLARE total INT;
+    SELECT COUNT(*) INTO total FROM Prestamo WHERE id_usuario = p_usuario AND fecha_devolucion IS NULL;
+    RETURN total;
+END//
+DELIMITER ;
+
+DROP FUNCTION IF EXISTS fn_renovaciones_libro;
+DELIMITER //
+CREATE FUNCTION fn_renovaciones_libro(p_isbn VARCHAR(20)) RETURNS INT
+BEGIN
+    DECLARE total INT;
+    SELECT IFNULL(SUM(p.Num_Renovaciones), 0) INTO total
+    FROM Prestamo p JOIN Ejemplares e ON p.id_ejemplar = e.id_ejemplar
+    WHERE e.isbn = p_isbn;
+    RETURN total;
+END//
+DELIMITER ;
+
+-- DASHBOARD 
+CREATE TABLE IF NOT EXISTS dashboard_biblioteca (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    total_libros INT,
+    total_autores INT,
+    total_usuarios INT,
+    prestamos_activos INT,
+    renovaciones_ultimo_mes INT,
+    libros_mas_prestados TEXT,
+    categoria_top VARCHAR(50)
+);
+
+DROP PROCEDURE IF EXISTS sp_actualizar_dashboard;
+DELIMITER //
+CREATE PROCEDURE sp_actualizar_dashboard()
+BEGIN
+    DECLARE v_libros INT;
+    DECLARE v_autores INT;
+    DECLARE v_usuarios INT;
+    DECLARE v_prest_act INT;
+    DECLARE v_renov_mes INT;
+    DECLARE v_top_libros TEXT;
+    DECLARE v_categoria VARCHAR(50);
+
+    SELECT COUNT(*) INTO v_libros FROM Libros;
+    SELECT COUNT(*) INTO v_autores FROM Autor;
+    SELECT COUNT(*) INTO v_usuarios FROM Usuarios;
+    SELECT COUNT(*) INTO v_prest_act FROM Prestamo WHERE fecha_devolucion IS NULL;
+    SELECT IFNULL(SUM(Num_Renovaciones), 0) INTO v_renov_mes FROM Prestamo
+    WHERE MONTH(fecha_prestamo) = MONTH(CURDATE()) AND YEAR(fecha_prestamo) = YEAR(CURDATE());
+
+    SELECT GROUP_CONCAT(titulo SEPARATOR ', ') INTO v_top_libros FROM (
+        SELECT l.titulo, COUNT(*) AS total
+        FROM Prestamo p 
+        JOIN Ejemplares e ON p.id_ejemplar = e.id_ejemplar 
+        JOIN Libros l ON e.isbn = l.isbn
+        GROUP BY l.isbn 
+        ORDER BY total DESC 
+        LIMIT 3
+    ) AS top_libros;
+
+    SELECT nombre INTO v_categoria FROM (
+        SELECT c.nombre, COUNT(p.id_ejemplar) AS total
+        FROM Categoria c
+        JOIN pertenece pe ON c.id_categoria = pe.id_categoria
+        JOIN Ejemplares e ON pe.isbn = e.isbn
+        JOIN Prestamo p ON e.id_ejemplar = p.id_ejemplar
+        GROUP BY c.id_categoria 
+        ORDER BY total DESC 
+        LIMIT 1
+    ) AS cat_top;
+
+    INSERT INTO dashboard_biblioteca (
+        fecha, total_libros, total_autores, total_usuarios,
+        prestamos_activos, renovaciones_ultimo_mes, 
+        libros_mas_prestados, categoria_top
+    ) VALUES (
+        NOW(), v_libros, v_autores, v_usuarios,
+        v_prest_act, v_renov_mes,
+        IFNULL(v_top_libros, 'Ninguno'),
+        IFNULL(v_categoria, 'Sin categoría')
+    );
+END//
+DELIMITER ;
